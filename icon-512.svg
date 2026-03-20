@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#B45309"/>
+  <text x="256" y="148" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="72" fill="#FEF9EF">Norber</text>
+  <!-- Head -->
+  <ellipse cx="256" cy="295" rx="80" ry="85" fill="#F0C080"/>
+  <!-- White hair -->
+  <ellipse cx="256" cy="218" rx="48" ry="24" fill="#ECF0F1"/>
+  <ellipse cx="184" cy="238" rx="26" ry="24" fill="#ECF0F1"/>
+  <ellipse cx="328" cy="238" rx="26" ry="24" fill="#ECF0F1"/>
+  <ellipse cx="256" cy="224" rx="45" ry="26" fill="#E8B070"/>
+  <!-- Closed eyes -->
+  <path d="M200 285 Q220 272 238 285" stroke="#7B4F2E" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M274 285 Q292 272 312 285" stroke="#7B4F2E" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- Glasses -->
+  <rect x="192" y="278" width="46" height="28" rx="10" fill="none" stroke="#4A3728" stroke-width="5"/>
+  <rect x="274" y="278" width="46" height="28" rx="10" fill="none" stroke="#4A3728" stroke-width="5"/>
+  <line x1="238" y1="292" x2="274" y2="292" stroke="#4A3728" stroke-width="4.5"/>
+  <!-- Mustache -->
+  <path d="M222 316 Q256 306 290 316" stroke="#ECF0F1" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <!-- ZZZ -->
+  <text x="340" y="248" font-size="30" fill="#FEF9EF" font-family="serif" font-weight="bold">z</text>
+  <text x="368" y="218" font-size="38" fill="#FEF9EF" font-family="serif" font-weight="bold">Z</text>
+  <!-- Body -->
+  <ellipse cx="256" cy="438" rx="112" ry="74" fill="#2C3E50"/>
+</svg>

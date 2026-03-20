@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#B45309"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="Norber"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <title>Norber</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#F5F0E8;--surface:#FDFAF4;--border:#E2D9C8;--ink:#1C1917;--muted:#78716C;--accent:#B45309;--accent2:#0F4C75;--green:#166534;--red:#9F1239;--purple:#6D28D9;--radius:12px;--shadow:0 2px 16px rgba(0,0,0,0.08);}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--ink);}
+    h1,h2,h3{font-family:'Playfair Display',serif;}
+    .app{min-height:100vh;display:flex;flex-direction:column;}
+    .nav{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
+    .nav-logo{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--accent);flex:1;}
+    .nav-back{background:none;border:none;cursor:pointer;color:var(--muted);font-size:0.85rem;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:6px;transition:all .2s;}
+    .nav-back:hover{background:var(--border);color:var(--ink);}
+    .nav-title{font-size:0.95rem;color:var(--muted);flex:1;}
+    .nav-key-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:0.78rem;cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif;}
+    .nav-key-btn:hover{background:var(--border);}
+    .nav-key-btn.set{border-color:#BBF7D0;color:var(--green);background:#F0FDF4;}
+    .sync-code{font-family:monospace;font-size:0.78rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;word-break:break-all;max-height:120px;overflow-y:auto;line-height:1.5;color:var(--ink);}
+    .sync-tabs{display:flex;gap:0;margin-bottom:20px;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+    .sync-tab{flex:1;padding:9px;text-align:center;cursor:pointer;font-size:0.88rem;font-weight:500;background:var(--bg);border:none;font-family:'DM Sans',sans-serif;color:var(--muted);transition:all .15s;}
+    .sync-tab.active{background:var(--accent);color:#fff;}
+    .copy-btn{width:100%;margin-top:8px;}
+    .import-ta{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-family:monospace;font-size:0.78rem;background:var(--bg);color:var(--ink);outline:none;resize:vertical;min-height:100px;}
+    .import-ta:focus{border-color:var(--accent);}
+    .main{flex:1;padding:36px 28px;max-width:960px;margin:0 auto;width:100%;}
+    .btn{font-family:'DM Sans',sans-serif;font-weight:500;border:none;border-radius:8px;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:6px;padding:9px 18px;font-size:0.9rem;}
+    .btn-primary{background:var(--accent);color:#fff;}.btn-primary:hover{background:#92400E;}
+    .btn-secondary{background:var(--accent2);color:#fff;}.btn-secondary:hover{background:#0a3555;}
+    .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--ink);}.btn-ghost:hover{background:var(--border);}
+    .btn-sm{padding:6px 12px;font-size:0.82rem;}
+    .search-wrap{position:relative;margin-bottom:24px;}
+    .search-input{width:100%;padding:13px 46px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.97rem;background:var(--surface);color:var(--ink);outline:none;transition:border-color .2s;box-shadow:var(--shadow);}
+    .search-input:focus{border-color:var(--accent);}
+    .search-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1.1rem;pointer-events:none;}
+    .search-clear{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:1rem;padding:4px;}
+    .sr-group-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 0 8px;display:flex;align-items:center;gap:6px;}
+    .sr-group-label span{background:var(--border);border-radius:99px;padding:1px 8px;font-size:0.68rem;}
+    .sr-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 16px;margin-bottom:7px;cursor:pointer;transition:all .15s;display:flex;align-items:flex-start;gap:12px;}
+    .sr-item:hover{border-color:var(--accent);background:#FEF9EF;}
+    .sr-item-icon{font-size:1.25rem;flex-shrink:0;margin-top:1px;}
+    .sr-item-subject{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:3px;}
+    .sr-item-title{font-weight:600;font-size:0.93rem;}
+    .sr-item-sub{color:var(--muted);font-size:0.82rem;margin-top:2px;line-height:1.4;}
+    mark{background:#FDE68A;border-radius:2px;padding:0 2px;}
+    .no-results{color:var(--muted);font-size:0.9rem;padding:12px 0;}
+    .home-header{margin-bottom:20px;}
+    .home-header h1{font-size:2.2rem;}
+    .home-header p{color:var(--muted);margin-top:6px;font-size:0.95rem;}
+    .subjects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
+    .subject-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;cursor:pointer;transition:all .2s;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+    .subject-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;border-radius:12px 0 0 12px;}
+    .subject-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.12);}
+    .card-name{font-size:1.1rem;font-weight:600;margin-bottom:8px;}
+    .card-meta{font-size:0.8rem;color:var(--muted);}
+    .card-chips{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+    .chip{font-size:0.72rem;padding:3px 10px;border-radius:99px;border:1px solid var(--border);background:var(--bg);color:var(--muted);}
+    .add-card{border:2px dashed var(--border);border-radius:var(--radius);padding:22px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:var(--muted);font-size:0.9rem;transition:all .2s;background:transparent;}
+    .add-card:hover{border-color:var(--accent);color:var(--accent);background:#FEF9EF;}
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;}
+    .modal{background:var(--surface);border-radius:16px;padding:32px;width:100%;max-width:580px;box-shadow:0 20px 60px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto;}
+    .modal h2{font-size:1.5rem;margin-bottom:20px;}
+    .field{margin-bottom:16px;}
+    .field label{display:block;font-size:0.82rem;font-weight:600;margin-bottom:6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+    .field input,.field textarea,.field select{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;background:var(--bg);color:var(--ink);outline:none;transition:border-color .2s;}
+    .field input:focus,.field textarea:focus{border-color:var(--accent);}
+    .field textarea{resize:vertical;min-height:80px;}
+    .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;}
+    .key-note{font-size:0.8rem;color:var(--muted);margin-top:6px;line-height:1.5;}
+    /* two-column layout */
+    .detail-layout{display:flex;gap:28px;align-items:flex-start;}
+    .detail-main{flex:1;min-width:0;}
+    .detail-sidebar{width:280px;flex-shrink:0;position:sticky;top:76px;}
+    @media(max-width:720px){.detail-layout{flex-direction:column;}.detail-sidebar{width:100%;position:static;}}
+    .detail-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap;}
+
+    /* evaluation panel */
+    .eval-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+    .eval-panel-title{font-family:'Playfair Display',serif;font-size:1rem;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+    .eval-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+    .eval-item:last-of-type{border-bottom:none;}
+    .eval-check{width:20px;height:20px;border-radius:6px;border:2px solid var(--border);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.75rem;transition:all .15s;background:var(--bg);}
+    .eval-check.approved{border-color:var(--green);background:#DCFCE7;color:var(--green);}
+    .eval-check.failed{border-color:var(--red);background:#FFE4E6;color:var(--red);}
+    .eval-check.pending{border-color:var(--border);}
+    .eval-name{flex:1;font-size:0.88rem;font-weight:500;}
+    .eval-name.approved{color:var(--green);}
+    .eval-name.failed{color:var(--red);text-decoration:line-through;}
+    .eval-del{background:none;border:none;cursor:pointer;color:var(--muted);font-size:0.8rem;padding:2px 5px;border-radius:4px;opacity:0;transition:opacity .15s;}
+    .eval-item:hover .eval-del{opacity:1;}
+    .eval-del:hover{color:var(--red);background:#FEF2F2;}
+    .eval-cycle{background:none;border:none;cursor:pointer;color:var(--muted);font-size:0.7rem;padding:0 3px;flex-shrink:0;}
+    .eval-cycle:hover{color:var(--ink);}
+    .eval-add{display:flex;gap:6px;margin-top:12px;}
+    .eval-add input{flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:0.85rem;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);outline:none;}
+    .eval-add input:focus{border-color:var(--accent);}
+    .eval-approved-banner{background:#DCFCE7;border:1px solid #BBF7D0;border-radius:8px;padding:10px 14px;font-size:0.83rem;color:var(--green);font-weight:600;margin-top:14px;text-align:center;}
+    .card-approved::after{content:'✓ Aprobada';position:absolute;bottom:0;left:0;right:0;background:rgba(22,101,52,0.92);color:#fff;font-size:0.72rem;font-weight:700;text-align:center;padding:5px;border-radius:0 0 12px 12px;letter-spacing:.04em;}
+    .approved-badge{position:absolute;top:12px;right:12px;background:#DCFCE7;color:var(--green);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid #BBF7D0;}
+    .detail-title{font-size:1.9rem;}
+    .detail-desc{color:var(--muted);margin-top:4px;font-size:0.93rem;}
+    .detail-actions{display:flex;gap:8px;flex-wrap:wrap;}
+    .section{margin-bottom:32px;}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+    .section-head h2{font-size:1.2rem;}
+    .subject-search-wrap{position:relative;margin-bottom:20px;}
+    .subject-search-input{width:100%;padding:12px 16px 12px 44px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.95rem;background:var(--surface);color:var(--ink);outline:none;transition:border-color .2s;box-shadow:var(--shadow);}
+    .subject-search-input:focus{border-color:var(--accent);}
+    .subject-search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1.1rem;pointer-events:none;}
+    .subject-search-clear{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:1rem;padding:4px;}
+    .author-list{display:flex;flex-direction:column;gap:10px;}
+    .author-item{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--purple);border-radius:10px;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+    .author-name{font-weight:700;font-size:0.97rem;color:var(--ink);}
+    .author-work{font-size:0.83rem;color:var(--accent2);font-style:italic;margin-top:2px;}
+    .author-idea{color:var(--muted);font-size:0.85rem;margin-top:5px;line-height:1.5;}
+    .item-del{background:none;border:none;cursor:pointer;color:var(--muted);font-size:1rem;padding:2px 6px;border-radius:4px;flex-shrink:0;}
+    .item-del:hover{color:var(--red);background:#FEF2F2;}
+    .concept-list{display:flex;flex-direction:column;gap:10px;}
+    .concept-item{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+    .concept-term{font-weight:600;font-size:0.95rem;}
+    .concept-def{color:var(--muted);font-size:0.87rem;margin-top:3px;line-height:1.5;}
+    .unit-tag{display:inline-block;font-size:0.7rem;font-weight:600;padding:2px 9px;border-radius:99px;background:#EDE9FE;color:#5B21B6;margin-top:6px;letter-spacing:.02em;}
+    .drop-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;color:var(--muted);font-size:0.88rem;transition:all .2s;}
+    .drop-zone.dragover,.drop-zone:hover{border-color:var(--accent);color:var(--accent);background:#FEF9EF;}
+    .drop-zone input{display:none;}
+    .files-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+    .file-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 16px;display:flex;align-items:center;gap:12px;}
+    .file-icon{font-size:1.3rem;flex-shrink:0;}
+    .file-info{flex:1;min-width:0;}
+    .file-name{font-weight:600;font-size:0.87rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .file-size{font-size:0.74rem;color:var(--muted);}
+    .file-actions{display:flex;gap:6px;flex-shrink:0;}
+    .file-btn{background:none;border:1px solid var(--border);cursor:pointer;color:var(--muted);font-size:0.82rem;padding:4px 10px;border-radius:6px;font-family:'DM Sans',sans-serif;transition:all .15s;}
+    .file-btn:hover{background:var(--border);}
+    .file-btn.del:hover{color:var(--red);border-color:#FECACA;background:#FEF2F2;}
+    .file-preview{background:#FFFDF5;border:1px solid #E8DFC8;border-radius:10px;padding:16px;font-size:0.85rem;line-height:1.7;white-space:pre-wrap;max-height:300px;overflow-y:auto;margin-top:8px;}
+    .file-preview-html{background:#FFFDF5;border:1px solid #E8DFC8;border-radius:10px;padding:16px 20px;font-size:0.88rem;line-height:1.8;max-height:480px;overflow-y:auto;margin-top:8px;}
+    .file-preview-html h1,.file-preview-html h2,.file-preview-html h3{font-family:'Playfair Display',serif;margin:12px 0 6px;}
+    .file-preview-html h1{font-size:1.3rem;}.file-preview-html h2{font-size:1.1rem;}.file-preview-html h3{font-size:1rem;}
+    .file-preview-html p{margin-bottom:8px;color:var(--ink);}
+    .file-preview-html ul,.file-preview-html ol{margin:6px 0 8px 20px;}
+    .file-preview-html li{margin-bottom:3px;}
+    .file-preview-html strong,.file-preview-html b{font-weight:600;}
+    .file-preview-html em,.file-preview-html i{font-style:italic;}
+    .file-preview-html table{border-collapse:collapse;width:100%;margin:8px 0;}
+    .file-preview-html td,.file-preview-html th{border:1px solid var(--border);padding:6px 10px;font-size:0.83rem;}
+    .file-preview-html th{background:var(--bg);font-weight:600;}
+    .processing-row{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:0.85rem;padding:6px 0;}
+    .study-wrap{max-width:620px;margin:0 auto;}
+    .fc-container{perspective:1200px;cursor:pointer;user-select:none;}
+    .fc-card{position:relative;width:100%;height:280px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1);border-radius:18px;}
+    .fc-card.flipped{transform:rotateY(180deg);}
+    .fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:32px;text-align:center;box-shadow:var(--shadow);}
+    .fc-front{background:var(--surface);border:1px solid var(--border);}
+    .fc-back{background:var(--accent);color:#fff;transform:rotateY(180deg);}
+    .fc-label{font-size:0.75rem;text-transform:uppercase;letter-spacing:.1em;opacity:.6;margin-bottom:12px;}
+    .fc-text{font-size:1.25rem;font-family:'Playfair Display',serif;line-height:1.5;}
+    .fc-nav{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:24px;}
+    .fc-counter{font-size:0.85rem;color:var(--muted);min-width:60px;text-align:center;}
+    .fc-hint{text-align:center;color:var(--muted);font-size:0.8rem;margin-top:12px;}
+    .quiz-q{font-family:'Playfair Display',serif;font-size:1.25rem;line-height:1.5;margin-bottom:24px;}
+    .quiz-options{display:flex;flex-direction:column;gap:10px;}
+    .quiz-opt{border:1.5px solid var(--border);border-radius:10px;padding:14px 18px;cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;font-size:0.9rem;background:var(--surface);transition:all .15s;line-height:1.4;}
+    .quiz-opt:hover:not(.answered){border-color:var(--accent);background:#FEF9EF;}
+    .quiz-opt.correct{border-color:var(--green);background:#F0FDF4;color:var(--green);font-weight:600;}
+    .quiz-opt.wrong{border-color:var(--red);background:#FFF1F2;color:var(--red);}
+    .quiz-explanation{margin-top:16px;padding:14px;background:#FFFDF5;border:1px solid #E8DFC8;border-radius:8px;font-size:0.87rem;line-height:1.6;}
+    .quiz-score{text-align:center;padding:40px 20px;}
+    .quiz-score .score-num{font-size:3.5rem;font-family:'Playfair Display',serif;color:var(--accent);}
+    .quiz-progress{height:4px;background:var(--border);border-radius:2px;margin-bottom:28px;overflow:hidden;}
+    .quiz-progress-bar{height:100%;background:var(--accent);border-radius:2px;transition:width .4s;}
+    .loading-box{text-align:center;padding:60px 20px;color:var(--muted);}
+    .spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 16px;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .empty-state{text-align:center;padding:32px;color:var(--muted);}
+    .empty-state .icon{font-size:2.2rem;margin-bottom:8px;}
+    .color-0::before{background:#B45309;}.color-1::before{background:#0F4C75;}.color-2::before{background:#166534;}.color-3::before{background:#7C3AED;}.color-4::before{background:#BE185D;}
+    /* year border colors */
+    .year-1::before{background:#86EFAC;}
+    .year-2::before{background:#34D399;}
+    .year-3::before{background:#2DD4BF;}
+    .year-4::before{background:#60A5FA;}
+    .year-5::before{background:#3B82F6;}
+    .year-6::before{background:#1E40AF;}
+    /* onboarding */
+    .onboard{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px;}
+    .onboard-card{background:var(--surface);border-radius:20px;padding:48px 40px;max-width:480px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.12);}
+    .onboard-card h1{font-size:2rem;margin-bottom:8px;}
+    .onboard-card p{color:var(--muted);margin-bottom:32px;font-size:0.95rem;line-height:1.6;}
+    .onboard-steps{display:flex;gap:0;margin-bottom:28px;}
+    .onboard-step{flex:1;text-align:center;font-size:0.75rem;font-weight:600;color:var(--muted);position:relative;padding-bottom:10px;}
+    .onboard-step::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--border);border-radius:2px;}
+    .onboard-step.active{color:var(--accent);}
+    .onboard-step.active::after{background:var(--accent);}
+    .onboard-step.done{color:var(--green);}
+    .onboard-step.done::after{background:var(--green);}
+    .api-key-box{background:#FEF9EF;border:1px solid #FED7AA;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:0.83rem;line-height:1.6;color:#92400E;}
+    .api-key-box a{color:var(--accent);font-weight:600;}
+    .api-key-box code{background:#FEF3C7;padding:1px 5px;border-radius:4px;font-size:0.8rem;}
+    .skip-link{text-align:center;margin-top:12px;font-size:0.82rem;color:var(--muted);cursor:pointer;}
+    .skip-link:hover{color:var(--ink);}
+    .norber-mascot{display:block;margin:0 auto 8px;width:110px;height:auto;}
+    .norber-title{font-family:'Playfair Display',serif;font-size:2rem;color:var(--accent);text-align:center;margin-bottom:4px;}
+    .norber-sub{color:var(--muted);font-size:0.88rem;text-align:center;margin-bottom:24px;}
+    .year-badge{display:inline-block;font-size:0.72rem;font-weight:700;padding:2px 10px;border-radius:99px;color:#fff;margin-left:6px;vertical-align:middle;}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ── API Key & Profile ─────────────────────────────────────────────────────────
+// AI quiz removed — no API key needed
+const getProfile = () => { try { return JSON.parse(localStorage.getItem("hr_profile")); } catch { return null; } };
+const saveProfile = p => localStorage.setItem("hr_profile", JSON.stringify(p));
+
+const YEAR_COLORS = ["","#86EFAC","#34D399","#2DD4BF","#60A5FA","#3B82F6","#1E40AF"];
+const yearClass = y => y ? `year-${y}` : "color-0";
+
+// ── Storage ───────────────────────────────────────────────────────────────────
+const IDX_KEY    = "hr_idx_v4";
+const subjectKey = id => "hr_subject:" + id;
+
+function loadSubjects() {
+  try {
+    const idx = JSON.parse(localStorage.getItem(IDX_KEY) || "[]");
+    return idx.map(({id}) => {
+      const s = localStorage.getItem(subjectKey(id));
+      return s ? JSON.parse(s) : null;
+    }).filter(Boolean);
+  } catch { return []; }
+}
+
+function saveSubject(subject, allSubjects) {
+  localStorage.setItem(subjectKey(subject.id), JSON.stringify(subject));
+  localStorage.setItem(IDX_KEY, JSON.stringify(allSubjects.map(s => ({id:s.id, name:s.name}))));
+}
+
+// ── File helpers + IndexedDB ─────────────────────────────────────────────────
+function fmtBytes(b) { if(b<1024) return b+" B"; if(b<1048576) return (b/1024).toFixed(1)+" KB"; return (b/1048576).toFixed(1)+" MB"; }
+
+// IndexedDB: stores full file data keyed by file id
+const FILE_DB = "hr-files-v1";
+function openFileDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(FILE_DB, 1);
+    req.onupgradeneeded = e => e.target.result.createObjectStore("files", { keyPath: "id" });
+    req.onsuccess = e => res(e.target.result);
+    req.onerror = rej;
+  });
+}
+async function idbSave(record) {
+  const db = await openFileDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("files", "readwrite");
+    tx.objectStore("files").put(record);
+    tx.oncomplete = res; tx.onerror = rej;
+  });
+}
+async function idbGet(id) {
+  const db = await openFileDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("files", "readonly");
+    const req = tx.objectStore("files").get(id);
+    req.onsuccess = e => res(e.target.result); req.onerror = rej;
+  });
+}
+async function idbDelete(id) {
+  const db = await openFileDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("files", "readwrite");
+    tx.objectStore("files").delete(id);
+    tx.oncomplete = res; tx.onerror = rej;
+  });
+}
+
+// Read file as base64
+function fileToBase64(file) {
+  return new Promise(res => {
+    const fr = new FileReader();
+    fr.onload = e => res(e.target.result.split(",")[1]);
+    fr.readAsDataURL(file);
+  });
+}
+
+// For docx: extract HTML with mammoth for rich rendering
+async function docxToHtml(file) {
+  return new Promise(res => {
+    const fr = new FileReader();
+    fr.onload = async e => {
+      try {
+        const result = await mammoth.convertToHtml({ arrayBuffer: e.target.result });
+        res(result.value || "");
+      } catch { res(""); }
+    };
+    fr.readAsArrayBuffer(file);
+  });
+}
+
+// ── Highlight ─────────────────────────────────────────────────────────────────
+function HL({ text, q }) {
+  if (!q || !text) return text || "";
+  const lo = text.toLowerCase(), lq = q.toLowerCase();
+  const i = lo.indexOf(lq);
+  if (i === -1) return text;
+  return <>{text.slice(0,i)}<mark>{text.slice(i,i+q.length)}</mark>{text.slice(i+q.length)}</>;
+}
+
+// ── API ───────────────────────────────────────────────────────────────────────
+// ── Onboarding ───────────────────────────────────────────────────────────────
+function Onboarding({ onDone }) {
+  const [name, setName] = React.useState("");
+  const [career, setCareer] = React.useState("");
+  return <div className="onboard">
+    <div className="onboard-card">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjIwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIyMCI+CiAgPCEtLSBCb2R5IC8gQmxhemVyIC0tPgogIDxlbGxpcHNlIGN4PSIxMDAiIGN5PSIxODUiIHJ4PSI1MiIgcnk9IjM4IiBmaWxsPSIjMkMzRTUwIi8+CiAgPCEtLSBTaGlydCBjb2xsYXIgLS0+CiAgPHBvbHlnb24gcG9pbnRzPSI4OCwxNTUgMTAwLDE3MCAxMTIsMTU1IDEwNiwxNDggOTQsMTQ4IiBmaWxsPSIjRUNGMEYxIi8+CiAgPCEtLSBUaWUgLS0+CiAgPHBvbHlnb24gcG9pbnRzPSIxMDAsMTU1IDk2LDE1OCA5OCwxNzggMTAwLDE4MiAxMDIsMTc4IDEwNCwxNTgiIGZpbGw9IiM4QjAwMDAiLz4KICA8IS0tIE5lY2sgLS0+CiAgPHJlY3QgeD0iOTIiIHk9IjEzOCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE4IiByeD0iNCIgZmlsbD0iI0YwQzA4MCIvPgogIDwhLS0gSGVhZCAtLT4KICA8ZWxsaXBzZSBjeD0iMTAwIiBjeT0iMTE4IiByeD0iMzYiIHJ5PSIzOCIgZmlsbD0iI0YwQzA4MCIvPgogIDwhLS0gV2hpdGUgaGFpciAtIGZsdWZmeSBwYXRjaGVzIC0tPgogIDxlbGxpcHNlIGN4PSI2OCIgY3k9IjEwMCIgcng9IjEyIiByeT0iMTAiIGZpbGw9IiNFQ0YwRjEiLz4KICA8ZWxsaXBzZSBjeD0iMTMyIiBjeT0iMTAwIiByeD0iMTIiIHJ5PSIxMCIgZmlsbD0iI0VDRjBGMSIvPgogIDxlbGxpcHNlIGN4PSI3MiIgY3k9IjkwIiByeD0iMTAiIHJ5PSI5IiBmaWxsPSIjRUNGMEYxIi8+CiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjkwIiByeD0iMTAiIHJ5PSI5IiBmaWxsPSIjRUNGMEYxIi8+CiAgPGVsbGlwc2UgY3g9IjEwMCIgY3k9IjgyIiByeD0iMjIiIHJ5PSIxMCIgZmlsbD0iI0VDRjBGMSIvPgogIDxlbGxpcHNlIGN4PSI4MiIgY3k9Ijg0IiByeD0iMTAiIHJ5PSI4IiBmaWxsPSIjRUNGMEYxIi8+CiAgPGVsbGlwc2UgY3g9IjExOCIgY3k9Ijg0IiByeD0iMTAiIHJ5PSI4IiBmaWxsPSIjRUNGMEYxIi8+CiAgPCEtLSBCYWxkIHRvcCBzaGluZSAtLT4KICA8ZWxsaXBzZSBjeD0iMTAwIiBjeT0iOTAiIHJ4PSIyMCIgcnk9IjEyIiBmaWxsPSIjRThCMDcwIi8+CiAgPCEtLSBDbG9zZWQgc2xlZXBpbmcgZXllcyAtLT4KICA8cGF0aCBkPSJNNzggMTE1IFE4NSAxMTAgOTIgMTE1IiBzdHJva2U9IiM3QjRGMkUiIHN0cm9rZS13aWR0aD0iMi41IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMTA4IDExNSBRMTE1IDExMCAxMjIgMTE1IiBzdHJva2U9IiM3QjRGMkUiIHN0cm9rZS13aWR0aD0iMi41IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8IS0tIEV5ZWxhc2hlcyB0b3AgLS0+CiAgPGxpbmUgeDE9IjgwIiB5MT0iMTE0IiB4Mj0iNzkiIHkyPSIxMTAiIHN0cm9rZT0iIzdCNEYyRSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICA8bGluZSB4MT0iODUiIHkxPSIxMTIiIHgyPSI4NSIgeTI9IjEwOCIgc3Ryb2tlPSIjN0I0RjJFIiBzdHJva2Utd2lkdGg9IjEuMiIvPgogIDxsaW5lIHgxPSI5MCIgeTE9IjExNCIgeDI9IjkxIiB5Mj0iMTEwIiBzdHJva2U9IiM3QjRGMkUiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgPGxpbmUgeDE9IjExMCIgeTE9IjExNCIgeDI9IjEwOSIgeTI9IjExMCIgc3Ryb2tlPSIjN0I0RjJFIiBzdHJva2Utd2lkdGg9IjEuMiIvPgogIDxsaW5lIHgxPSIxMTUiIHkxPSIxMTIiIHgyPSIxMTUiIHkyPSIxMDgiIHN0cm9rZT0iIzdCNEYyRSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICA8bGluZSB4MT0iMTIwIiB5MT0iMTE0IiB4Mj0iMTIxIiB5Mj0iMTEwIiBzdHJva2U9IiM3QjRGMkUiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgPCEtLSBHbGFzc2VzIGZyYW1lIC0tPgogIDxyZWN0IHg9Ijc0IiB5PSIxMTIiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxMiIgcng9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRBMzcyOCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz4KICA8cmVjdCB4PSIxMDYiIHk9IjExMiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjEyIiByeD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNEEzNzI4IiBzdHJva2Utd2lkdGg9IjIuMiIvPgogIDxsaW5lIHgxPSI5NCIgeTE9IjExOCIgeDI9IjEwNiIgeTI9IjExOCIgc3Ryb2tlPSIjNEEzNzI4IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8bGluZSB4MT0iNzQiIHkxPSIxMTYiIHgyPSI2OCIgeTI9IjExMyIgc3Ryb2tlPSIjNEEzNzI4IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8bGluZSB4MT0iMTI2IiB5MT0iMTE2IiB4Mj0iMTMyIiB5Mj0iMTEzIiBzdHJva2U9IiM0QTM3MjgiIHN0cm9rZS13aWR0aD0iMiIvPgogIDwhLS0gTm9zZSAtLT4KICA8ZWxsaXBzZSBjeD0iMTAwIiBjeT0iMTI1IiByeD0iNSIgcnk9IjQiIGZpbGw9IiNFMEEwNjAiLz4KICA8IS0tIFNsZWVwaW5nIG1vdXRoIC8gc2xpZ2h0IHNtaWxlIC0tPgogIDxwYXRoIGQ9Ik04OCAxMzQgUTEwMCAxNDAgMTEyIDEzNCIgc3Ryb2tlPSIjQzQ3QTRBIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwhLS0gTXVzdGFjaGUgd2hpdGUgLS0+CiAgPHBhdGggZD0iTTg4IDEzMCBROTQgMTI3IDEwMCAxMjkgUTEwNiAxMjcgMTEyIDEzMCIgc3Ryb2tlPSIjRUNGMEYxIiBzdHJva2Utd2lkdGg9IjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwhLS0gQ2hlZWsgYmx1c2ggKHNsZWVwaW5nKSAtLT4KICA8ZWxsaXBzZSBjeD0iNzgiIGN5PSIxMjgiIHJ4PSI4IiByeT0iNSIgZmlsbD0iI0Y0QTBBMCIgb3BhY2l0eT0iMC41Ii8+CiAgPGVsbGlwc2UgY3g9IjEyMiIgY3k9IjEyOCIgcng9IjgiIHJ5PSI1IiBmaWxsPSIjRjRBMEEwIiBvcGFjaXR5PSIwLjUiLz4KICA8IS0tIFpaWiAtLT4KICA8dGV4dCB4PSIxMzUiIHk9Ijg4IiBmb250LXNpemU9IjEzIiBmaWxsPSIjQjQ1MzA5IiBmb250LWZhbWlseT0ic2VyaWYiIGZvbnQtd2VpZ2h0PSJib2xkIiBvcGFjaXR5PSIwLjg1Ij56PC90ZXh0PgogIDx0ZXh0IHg9IjE0NiIgeT0iNzYiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiNCNDUzMDkiIGZvbnQtZmFtaWx5PSJzZXJpZiIgZm9udC13ZWlnaHQ9ImJvbGQiIG9wYWNpdHk9IjAuODUiPno8L3RleHQ+CiAgPHRleHQgeD0iMTU4IiB5PSI2MiIgZm9udC1zaXplPSIxOSIgZmlsbD0iI0I0NTMwOSIgZm9udC1mYW1pbHk9InNlcmlmIiBmb250LXdlaWdodD0iYm9sZCIgb3BhY2l0eT0iMC44NSI+WjwvdGV4dD4KICA8IS0tIEFybXMgLS0+CiAgPGVsbGlwc2UgY3g9IjUyIiBjeT0iMTc1IiByeD0iMTAiIHJ5PSIyMiIgZmlsbD0iIzJDM0U1MCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDUyIDE3NSkiLz4KICA8ZWxsaXBzZSBjeD0iMTQ4IiBjeT0iMTc1IiByeD0iMTAiIHJ5PSIyMiIgZmlsbD0iIzJDM0U1MCIgdHJhbnNmb3JtPSJyb3RhdGUoMTUgMTQ4IDE3NSkiLz4KICA8IS0tIEhhbmRzIC0tPgogIDxlbGxpcHNlIGN4PSI0NiIgY3k9IjE5MyIgcng9IjkiIHJ5PSI3IiBmaWxsPSIjRjBDMDgwIi8+CiAgPGVsbGlwc2UgY3g9IjE1NCIgY3k9IjE5MyIgcng9IjkiIHJ5PSI3IiBmaWxsPSIjRjBDMDgwIi8+Cjwvc3ZnPgo=" class="norber-mascot" alt="Norber"/>
+      <div class="norber-title">Norber</div>
+      <div class="norber-sub">Tu compañero de estudio. Bienvenido 👋</div>
+      <div className="field"><label>¿Cómo te llamás?</label><input value={name} onChange={e=>setName(e.target.value)} placeholder="Tu nombre" autoFocus/></div>
+      <div className="field"><label>¿Qué carrera estudiás?</label><input value={career} onChange={e=>setCareer(e.target.value)} placeholder="Ej: Recursos Humanos, Derecho, Medicina…"/></div>
+      <button className="btn btn-primary" style={{width:"100%",justifyContent:"center",marginTop:8}} disabled={!name.trim()||!career.trim()} onClick={()=>{ saveProfile({name:name.trim(),career:career.trim()}); onDone({name:name.trim(),career:career.trim()}); }}>
+        Empezar →
+      </button>
+    </div>
+  </div>;
+}
+
+// ── Sync Modal ───────────────────────────────────────────────────────────────
+function SyncModal({ subjects, profile, onImport, onClose }) {
+  const [tab, setTab] = React.useState("export");
+  const [importText, setImportText] = React.useState("");
+  const [copied, setCopied] = React.useState(false);
+  const [importErr, setImportErr] = React.useState("");
+  const [importOk, setImportOk] = React.useState(false);
+
+  const exportData = React.useMemo(() => {
+    const payload = JSON.stringify({ profile, subjects, v: 1 });
+    return btoa(encodeURIComponent(payload));
+  }, [subjects, profile]);
+
+  const copy = () => {
+    navigator.clipboard.writeText(exportData).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); });
+  };
+
+  const download = () => {
+    const blob = new Blob([exportData], { type: "text/plain" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "hr-study-backup.txt"; a.click();
+  };
+
+  const doImport = () => {
+    setImportErr(""); setImportOk(false);
+    try {
+      const payload = JSON.parse(decodeURIComponent(atob(importText.trim())));
+      if (!payload.subjects || !Array.isArray(payload.subjects)) throw new Error("Formato inválido");
+      onImport(payload);
+      setImportOk(true);
+    } catch(e) {
+      setImportErr("Código inválido. Asegurate de copiar el texto completo.");
+    }
+  };
+
+  return <div className="overlay" onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()}>
+    <h2>Sincronizar datos</h2>
+    <div className="sync-tabs">
+      <button className={`sync-tab ${tab==="export"?"active":""}`} onClick={()=>setTab("export")}>↑ Exportar</button>
+      <button className={`sync-tab ${tab==="import"?"active":""}`} onClick={()=>setTab("import")}>↓ Importar</button>
+    </div>
+
+    {tab==="export" && <>
+      <p style={{fontSize:"0.88rem",color:"var(--muted)",marginBottom:12}}>Copiá este código para importar materias, conceptos y programa en el otro dispositivo. <strong>Los archivos adjuntos deben volver a adjuntarse manualmente</strong> (se guardan en el dispositivo, no en el código).</p>
+      <div className="sync-code">{exportData}</div>
+      <div style={{display:"flex",gap:8,marginTop:10}}>
+        <button className="btn btn-primary btn-sm" style={{flex:1,justifyContent:"center"}} onClick={copy}>{copied?"✓ Copiado!":"Copiar código"}</button>
+        <button className="btn btn-ghost btn-sm" style={{flex:1,justifyContent:"center"}} onClick={download}>Descargar .txt</button>
+      </div>
+    </>}
+
+    {tab==="import" && <>
+      <div style={{background:"#FEF3C7",border:"1px solid #FCD34D",borderRadius:8,padding:"10px 14px",marginBottom:14,fontSize:"0.84rem",lineHeight:1.5}}>
+        <strong>⚠️ Advertencia:</strong> importar va a <strong>reemplazar todos los datos actuales</strong> en este dispositivo — materias, conceptos, programa y evaluaciones. Esta acción no se puede deshacer.<br/>
+        <span style={{color:"var(--muted)",marginTop:4,display:"block"}}>Los archivos adjuntos no se transfieren por este método y deben volver a adjuntarse manualmente.</span>
+      </div>
+      <textarea className="import-ta" value={importText} onChange={e=>setImportText(e.target.value)} placeholder="Pegá el código aquí…"/>
+      {importErr && <p style={{color:"var(--red)",fontSize:"0.83rem",marginTop:6}}>{importErr}</p>}
+      {importOk && <p style={{color:"var(--green)",fontSize:"0.83rem",marginTop:6}}>✓ Datos importados. Cerrá y recargá la app.</p>}
+      <div style={{display:"flex",gap:8,marginTop:10,justifyContent:"flex-end"}}>
+        <button className="btn btn-ghost" onClick={onClose}>Cerrar</button>
+        <button className="btn btn-primary" disabled={!importText.trim()||importOk} onClick={doImport}>Entiendo, importar</button>
+      </div>
+    </>}
+
+    {tab==="export" && <div className="modal-actions"><button className="btn btn-ghost" onClick={onClose}>Cerrar</button></div>}
+  </div></div>;
+}
+
+// ── Key Modal ─────────────────────────────────────────────────────────────────
+// ── Modals ────────────────────────────────────────────────────────────────────
+function SubjectModal({ initial, onSave, onClose }) {
+  const [name,setName]=useState(initial?.name||"");
+  const [desc,setDesc]=useState(initial?.description||"");
+  const [year,setYear]=useState(initial?.year||"");
+  return <div className="overlay" onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()}>
+    <h2>{initial?"Editar materia":"Nueva materia"}</h2>
+    <div className="field"><label>Nombre</label><input value={name} onChange={e=>setName(e.target.value)} placeholder="Ej: Administración de Personal"/></div>
+    <div className="field"><label>Año del plan de estudios</label>
+      <select value={year} onChange={e=>setYear(e.target.value)}>
+        <option value="">Sin especificar</option>
+        {[1,2,3,4,5,6].map(y=><option key={y} value={y}>{"★".repeat(y)} {y}° año</option>)}
+      </select>
+    </div>
+    <div className="field"><label>Descripción (opcional)</label><textarea value={desc} onChange={e=>setDesc(e.target.value)} placeholder="Breve descripción…"/></div>
+    <div className="modal-actions"><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-primary" disabled={!name.trim()} onClick={()=>onSave({name:name.trim(),description:desc.trim(),year:year?parseInt(year):null})}>Guardar</button></div>
+  </div></div>;
+}
+
+function ConceptModal({ onSave, onClose, units=[] }) {
+  const [term,setTerm]=useState(""); const [def,setDef]=useState(""); const [unit,setUnit]=useState("");
+  return <div className="overlay" onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()}>
+    <h2>Nuevo concepto clave</h2>
+    <div className="field"><label>Término</label><input value={term} onChange={e=>setTerm(e.target.value)} placeholder="Ej: Reclutamiento interno"/></div>
+    <div className="field"><label>Definición</label><textarea value={def} onChange={e=>setDef(e.target.value)} rows={4} placeholder="Definición o explicación…"/></div>
+    {units.length>0&&<div className="field"><label>Unidad donde aparece</label><select value={unit} onChange={e=>setUnit(e.target.value)}><option value="">Sin asignar</option>{units.map(u=><option key={u.id} value={u.name}>{u.name}</option>)}</select></div>}
+    <div className="modal-actions"><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-primary" disabled={!term.trim()||!def.trim()} onClick={()=>onSave({term:term.trim(),definition:def.trim(),unit:unit||null})}>Agregar</button></div>
+  </div></div>;
+}
+
+function UnitModal({ onSave, onClose }) {
+  const [name,setName]=useState(""); const [work,setWork]=useState(""); const [idea,setIdea]=useState("");
+  return <div className="overlay" onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()}>
+    <h2>Nueva unidad</h2>
+    <div className="field"><label>Número / nombre de unidad</label><input value={name} onChange={e=>setName(e.target.value)} placeholder="Ej: Unidad 1 — Introducción a RR.HH."/></div>
+    <div className="field"><label>Tema principal</label><input value={work} onChange={e=>setWork(e.target.value)} placeholder="Ej: Gestión del talento humano"/></div>
+    <div className="field"><label>Contenido / descripción</label><textarea value={idea} onChange={e=>setIdea(e.target.value)} rows={3} placeholder="Ej: Cubre los conceptos de reclutamiento, selección e inducción…"/></div>
+    <div className="modal-actions"><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-primary" disabled={!name.trim()||!work.trim()||!idea.trim()} onClick={()=>onSave({name:name.trim(),work:work.trim(),idea:idea.trim()})}>Agregar</button></div>
+  </div></div>;
+}
+
+function FileViewModal({ file, onClose }) {
+  const [state, setState] = useState({ type: "loading", content: "" });
+  useEffect(() => {
+    idbGet(file.id).then(record => {
+      if (!record) { setState({ type: "error", content: "Archivo no encontrado en este dispositivo.\nVolvé a adjuntarlo." }); return; }
+      if (record.type === "application/pdf") {
+        setState({ type: "pdf", content: record.base64 });
+      } else if (record.docxHtml) {
+        setState({ type: "docx", content: record.docxHtml });
+      } else {
+        try { setState({ type: "text", content: decodeURIComponent(escape(atob(record.base64))) }); }
+        catch { setState({ type: "text", content: atob(record.base64) }); }
+      }
+    }).catch(() => setState({ type: "error", content: "Error al cargar el archivo." }));
+  }, [file.id]);
+
+  return <div className="overlay" onClick={onClose}><div className="modal" style={{maxWidth:760}} onClick={e=>e.stopPropagation()}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+      <h2 style={{fontSize:"1.15rem"}}>{file.icon} {file.name}</h2>
+      <button className="btn btn-ghost btn-sm" onClick={onClose}>✕ Cerrar</button>
+    </div>
+    {state.type === "loading" && <div className="loading-box"><div className="spinner"/><p>Cargando archivo…</p></div>}
+    {state.type === "pdf" && <iframe src={`data:application/pdf;base64,${state.content}`} style={{width:"100%",height:520,border:"1px solid var(--border)",borderRadius:8}} title={file.name}/>}
+    {state.type === "docx" && <div className="file-preview-html" dangerouslySetInnerHTML={{__html: state.content}}/>}
+    {state.type === "text" && <div className="file-preview">{state.content}</div>}
+    {state.type === "error" && <div className="empty-state"><div className="icon">⚠️</div><p>{state.content}</p></div>}
+  </div></div>;
+}
+
+// ── Files ─────────────────────────────────────────────────────────────────────
+function FilesSection({ files=[], onUpdate }) {
+  const [loading,setLoading]=useState(false); const [drag,setDrag]=useState(false); const [viewing,setViewing]=useState(null);
+  const ref=useRef();
+  const icon=(t,n="")=>t.includes("pdf")?"📄":(n.endsWith(".docx")||t.includes("word"))?"📝":"📄";
+
+  const process=async list=>{
+    setLoading(true); const nf=[];
+    for(const f of Array.from(list)){
+      if(f.size>30*1024*1024){ alert(`"${f.name}" supera los 30 MB.`); continue; }
+      const isDocx = f.name.endsWith(".docx") || f.type.includes("wordprocessingml");
+      const base64 = await fileToBase64(f);
+      const id = Date.now() + Math.random();
+      let docxHtml = null;
+      if (isDocx) {
+        docxHtml = await docxToHtml(f); // extract rich HTML from Word
+      }
+      await idbSave({ id, name:f.name, type:f.type, size:f.size, base64, docxHtml });
+      nf.push({ id, name:f.name, type:f.type, size:f.size, icon:icon(f.type, f.name) });
+    }
+    onUpdate([...files,...nf]); setLoading(false);
+  };
+
+  const remove = async (id) => {
+    await idbDelete(id).catch(()=>{});
+    onUpdate(files.filter(x=>x.id!==id));
+  };
+
+  return <>
+    {viewing&&<FileViewModal file={viewing} onClose={()=>setViewing(null)}/>}
+    {files.length>0&&<div className="files-list">{files.map(f=><div className="file-item" key={f.id}>
+      <span className="file-icon">{f.icon}</span>
+      <div className="file-info"><div className="file-name">{f.name}</div><div className="file-size">{fmtBytes(f.size)}</div></div>
+      <div className="file-actions"><button className="file-btn" onClick={()=>setViewing(f)}>Ver</button><button className="file-btn del" onClick={()=>remove(f.id)}>✕</button></div>
+    </div>)}</div>}
+    {loading&&<div className="processing-row"><div className="spinner" style={{width:18,height:18,borderWidth:2}}/> Guardando archivo completo…</div>}
+    <div className={`drop-zone ${drag?"dragover":""}`} onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);process(e.dataTransfer.files);}} onClick={()=>ref.current.click()}>
+      <input ref={ref} type="file" accept=".pdf,.txt,.md,.docx" multiple onChange={e=>process(e.target.files)}/>
+      📎 Arrastrá archivos o hacé click · PDF, Word (.docx), TXT, MD (máx. 30 MB)
+    </div>
+  </>;
+}
+
+// ── Study modes ───────────────────────────────────────────────────────────────
+function FlashcardMode({ subject, onBack }) {
+  const [idx,setIdx]=useState(0); const [flip,setFlip]=useState(false);
+  const cc=subject.concepts;
+  if(!cc.length) return <div className="study-wrap"><div className="empty-state"><div className="icon">📭</div>No hay conceptos.</div><div style={{textAlign:"center"}}><button className="btn btn-ghost" onClick={onBack}>← Volver</button></div></div>;
+  const go=d=>{setIdx(i=>(i+d+cc.length)%cc.length);setFlip(false);};
+  return <div className="study-wrap">
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:28}}>
+      <button className="btn btn-ghost" onClick={onBack}>← Volver</button>
+      <span style={{fontFamily:"Playfair Display,serif",fontSize:"1.1rem"}}>Flashcards · {subject.name}</span>
+      <div style={{width:60}}/>
+    </div>
+    <div className="quiz-progress"><div className="quiz-progress-bar" style={{width:`${((idx+1)/cc.length)*100}%`}}/></div>
+    <div className="fc-container" onClick={()=>setFlip(f=>!f)}>
+      <div className={`fc-card ${flip?"flipped":""}`}>
+        <div className="fc-face fc-front"><div className="fc-label">Término</div><div className="fc-text">{cc[idx].term}</div></div>
+        <div className="fc-face fc-back"><div className="fc-label" style={{opacity:.7}}>Definición</div><div className="fc-text" style={{fontSize:"1rem"}}>{cc[idx].definition}</div></div>
+      </div>
+    </div>
+    <div className="fc-hint">Hacé click para ver la definición</div>
+    <div className="fc-nav"><button className="btn btn-ghost" onClick={()=>go(-1)}>←</button><span className="fc-counter">{idx+1} / {cc.length}</span><button className="btn btn-ghost" onClick={()=>go(1)}>→</button></div>
+  </div>;
+}
+
+// ── Search Results ────────────────────────────────────────────────────────────
+function SubjectSearchResults({ subject, q }) {
+  const concepts=(subject.concepts||[]).filter(c=>c.term.toLowerCase().includes(q.toLowerCase())||c.definition.toLowerCase().includes(q.toLowerCase()));
+  const units=(subject.authors||[]).filter(a=>a.name.toLowerCase().includes(q.toLowerCase())||a.work.toLowerCase().includes(q.toLowerCase())||a.idea.toLowerCase().includes(q.toLowerCase()));
+  const total=concepts.length+units.length;
+  if(total===0) return <div className="no-results">Sin resultados para "<strong>{q}</strong>".</div>;
+  return <div>
+    <div style={{fontSize:"0.8rem",color:"var(--muted)",marginBottom:12}}>{total} resultado{total!==1?"s":""}</div>
+    {units.length>0&&<><div className="sr-group-label">📋 Unidades <span>{units.length}</span></div>
+      {units.map(a=><div className="author-item" key={a.id} style={{marginBottom:8}}><div>
+        <div className="author-name"><HL text={a.name} q={q}/></div>
+        <div className="author-work"><HL text={a.work} q={q}/></div>
+        <div className="author-idea"><HL text={a.idea} q={q}/></div>
+      </div></div>)}</>}
+    {concepts.length>0&&<><div className="sr-group-label">💡 Conceptos <span>{concepts.length}</span></div>
+      {concepts.map(c=><div className="concept-item" key={c.id} style={{marginBottom:8}}><div>
+        <div className="concept-term"><HL text={c.term} q={q}/></div>
+        <div className="concept-def"><HL text={c.definition} q={q}/></div>
+        {c.unit&&<span className="unit-tag">📋 {c.unit}</span>}
+      </div></div>)}</>}
+  </div>;
+}
+
+// ── Evaluation Panel ─────────────────────────────────────────────────────────
+const DEFAULT_EVALS = [
+  { id: "p1", name: "Primer parcial", fixed: true },
+  { id: "p2", name: "Segundo parcial", fixed: true },
+  { id: "final", name: "Final", fixed: true },
+];
+
+function EvalPanel({ subject, onUpdate }) {
+  const [newName, setNewName] = useState("");
+  const evals = subject.evals || DEFAULT_EVALS.map(e => ({ ...e, status: "pending" }));
+
+  const setStatus = (id, status) => {
+    const next = evals.map(e => e.id === id ? { ...e, status } : e);
+    onUpdate({ ...subject, evals: next });
+  };
+
+  const cycle = (e) => {
+    const order = ["pending", "approved", "failed"];
+    const next = order[(order.indexOf(e.status) + 1) % order.length];
+    setStatus(e.id, next);
+  };
+
+  const addEval = () => {
+    if (!newName.trim()) return;
+    const next = [...evals, { id: Date.now().toString(), name: newName.trim(), status: "pending", fixed: false }];
+    onUpdate({ ...subject, evals: next });
+    setNewName("");
+  };
+
+  const delEval = (id) => onUpdate({ ...subject, evals: evals.filter(e => e.id !== id) });
+
+  const finalApproved = evals.find(e => e.id === "final")?.status === "approved";
+  const statusIcon = s => s === "approved" ? "✓" : s === "failed" ? "✗" : "";
+  const statusLabel = s => s === "approved" ? "Aprobado" : s === "failed" ? "Reprobado" : "Pendiente";
+
+  return <div className="eval-panel">
+    <div className="eval-panel-title">
+      <span>Cursada</span>
+      {finalApproved && <span style={{fontSize:"0.72rem",background:"#DCFCE7",color:"var(--green)",padding:"2px 8px",borderRadius:99,border:"1px solid #BBF7D0"}}>✓ Aprobada</span>}
+    </div>
+
+    {evals.map(e => <div className="eval-item" key={e.id}>
+      <div
+        className={`eval-check ${e.status}`}
+        title={statusLabel(e.status)}
+        onClick={() => cycle(e)}
+      >{statusIcon(e.status)}</div>
+      <span className={`eval-name ${e.status}`}>{e.name}</span>
+      {!e.fixed && <button className="eval-del" onClick={() => delEval(e.id)}>✕</button>}
+    </div>)}
+
+    <div className="eval-add">
+      <input
+        value={newName}
+        onChange={e => setNewName(e.target.value)}
+        onKeyDown={e => e.key === "Enter" && addEval()}
+        placeholder="+ Recuperatorio, TP…"
+      />
+      <button className="btn btn-ghost btn-sm" onClick={addEval} disabled={!newName.trim()}>+</button>
+    </div>
+
+    {finalApproved && <div className="eval-approved-banner">🎉 ¡Materia aprobada!</div>}
+  </div>;
+}
+
+// ── Subject Detail ────────────────────────────────────────────────────────────
+function SubjectDetail({ subject, onUpdate }) {
+  const [view,setView]=useState("detail");
+  const [showConcept,setShowConcept]=useState(false);
+  const [showUnit,setShowUnit]=useState(false);
+  const [showEdit,setShowEdit]=useState(false);
+  const [searchQ,setSearchQ]=useState("");
+  if(view==="flashcard") return <FlashcardMode subject={subject} onBack={()=>setView("detail")}/>;
+
+  const addConcept=c=>{onUpdate({...subject,concepts:[...subject.concepts,{id:Date.now(),...c}]});setShowConcept(false);};
+  const delConcept=id=>onUpdate({...subject,concepts:subject.concepts.filter(c=>c.id!==id)});
+  const addAuthor=a=>{onUpdate({...subject,authors:[...(subject.authors||[]),{id:Date.now(),...a}]});setShowUnit(false);};
+  const delAuthor=id=>onUpdate({...subject,authors:(subject.authors||[]).filter(a=>a.id!==id)});
+  const isSearching=searchQ.trim().length>1;
+  const isApproved = (subject.evals||[]).find(e=>e.id==="final")?.status==="approved";
+
+  return <div>
+    {showConcept&&<ConceptModal onSave={addConcept} onClose={()=>setShowConcept(false)} units={subject.authors||[]}/>}
+    {showUnit&&<UnitModal onSave={addAuthor} onClose={()=>setShowUnit(false)}/>}
+    {showEdit&&<SubjectModal initial={subject} onSave={d=>{onUpdate({...subject,...d});setShowEdit(false);}} onClose={()=>setShowEdit(false)}/>}
+    <div className="detail-header">
+      <div>
+        <h1 className="detail-title">{subject.name} {isApproved&&<span style={{fontSize:"0.9rem",background:"#DCFCE7",color:"var(--green)",padding:"3px 12px",borderRadius:99,border:"1px solid #BBF7D0",verticalAlign:"middle",fontFamily:"DM Sans,sans-serif",fontWeight:600}}>✓ Aprobada</span>}</h1>
+        {subject.description&&<p className="detail-desc">{subject.description}</p>}
+      </div>
+      <div className="detail-actions">
+        <button className="btn btn-ghost" onClick={()=>setShowEdit(true)}>Editar</button>
+        <button className="btn btn-secondary" onClick={()=>setView("flashcard")}>Flashcards</button>
+      </div>
+    </div>
+    <div className="detail-layout">
+      <div className="detail-main">
+        <div className="subject-search-wrap">
+          <span className="subject-search-icon">🔍</span>
+          <input className="subject-search-input" placeholder={`Buscar en ${subject.name}…`} value={searchQ} onChange={e=>setSearchQ(e.target.value)}/>
+          {searchQ&&<button className="subject-search-clear" onClick={()=>setSearchQ("")}>✕</button>}
+        </div>
+        {isSearching ? <SubjectSearchResults subject={subject} q={searchQ}/> : <>
+          <div className="section">
+            <div className="section-head"><h2>Conceptos clave <span style={{fontSize:"0.85rem",fontFamily:"DM Sans",fontWeight:400,color:"var(--muted)"}}>({subject.concepts.length})</span></h2><button className="btn btn-ghost btn-sm" onClick={()=>setShowConcept(true)}>+ Agregar concepto</button></div>
+            {subject.concepts.length===0?<div className="empty-state"><div className="icon">💡</div><p>Agregá conceptos para estudiar con flashcards.</p></div>
+              :<div className="concept-list">{subject.concepts.map(c=><div className="concept-item" key={c.id}>
+                <div><div className="concept-term">{c.term}</div><div className="concept-def">{c.definition}</div>{c.unit&&<span className="unit-tag">📋 {c.unit}</span>}</div>
+                <button className="item-del" onClick={()=>delConcept(c.id)}>✕</button>
+              </div>)}</div>}
+          </div>
+          <div className="section">
+            <div className="section-head"><h2>Programa <span style={{fontSize:"0.85rem",fontFamily:"DM Sans",fontWeight:400,color:"var(--muted)"}}>({(subject.authors||[]).length} unidades)</span></h2><button className="btn btn-ghost btn-sm" onClick={()=>setShowUnit(true)}>+ Agregar programa</button></div>
+            {(subject.authors||[]).length===0?<div className="empty-state"><div className="icon">📋</div><p>Agregá las unidades del programa.</p></div>
+              :<div className="author-list">{(subject.authors||[]).map(a=><div className="author-item" key={a.id}>
+                <div><div className="author-name">{a.name}</div><div className="author-work">{a.work}</div><div className="author-idea">{a.idea}</div></div>
+                <button className="item-del" onClick={()=>delAuthor(a.id)}>✕</button>
+              </div>)}</div>}
+          </div>
+          <div className="section">
+            <div className="section-head"><h2>Archivos adjuntos <span style={{fontSize:"0.85rem",fontFamily:"DM Sans",fontWeight:400,color:"var(--muted)"}}>({(subject.files||[]).length})</span></h2></div>
+            <FilesSection files={subject.files||[]} onUpdate={f=>onUpdate({...subject,files:f})}/>
+          </div>
+        </>}
+      </div>
+      <div className="detail-sidebar">
+        <EvalPanel subject={subject} onUpdate={onUpdate}/>
+      </div>
+    </div>
+  </div>;
+}
+
+// ── Home ──────────────────────────────────────────────────────────────────────
+function Home({ subjects, onSelect, onAdd, profile }) {
+  const [q,setQ]=useState("");
+  const results=q.trim().length>1?subjects.flatMap(s=>[
+    ...s.concepts.filter(c=>c.term.toLowerCase().includes(q.toLowerCase())||c.definition.toLowerCase().includes(q.toLowerCase())).map(c=>({type:"concept",icon:"💡",title:c.term,sub:c.definition,sName:s.name,sId:s.id,id:c.id})),
+    ...(s.authors||[]).filter(a=>a.name.toLowerCase().includes(q.toLowerCase())||a.work.toLowerCase().includes(q.toLowerCase())||a.idea.toLowerCase().includes(q.toLowerCase())).map(a=>({type:"author",icon:"📋",title:a.name,sub:`${a.work} · ${a.idea}`,sName:s.name,sId:s.id,id:a.id}))
+  ]):[];
+  const concepts=results.filter(r=>r.type==="concept");
+  const units=results.filter(r=>r.type==="author");
+  return <div>
+    <div className="home-header"><h1>Hola, {profile?.name || ""}!</h1><p>Tus materias de {profile?.career || "tu carrera"}.</p></div>
+    <div className="search-wrap">
+      <span className="search-icon">🔍</span>
+      <input className="search-input" placeholder="Buscar en toda la carrera…" value={q} onChange={e=>setQ(e.target.value)}/>
+      {q&&<button className="search-clear" onClick={()=>setQ("")}>✕</button>}
+    </div>
+    {q.trim().length>1&&<div style={{marginBottom:28}}>
+      {results.length===0&&<div className="no-results">Sin resultados para "<strong>{q}</strong>".</div>}
+      {units.length>0&&<><div className="sr-group-label">📋 Unidades <span>{units.length}</span></div>
+        {units.map(r=><div key={r.id+r.sId} className="sr-item" onClick={()=>onSelect(r.sId)}>
+          <span className="sr-item-icon">{r.icon}</span>
+          <div><div className="sr-item-subject">{r.sName}</div><div className="sr-item-title"><HL text={r.title} q={q}/></div><div className="sr-item-sub"><HL text={r.sub.slice(0,140)+(r.sub.length>140?"…":"")} q={q}/></div></div>
+        </div>)}</>}
+      {concepts.length>0&&<><div className="sr-group-label">💡 Conceptos <span>{concepts.length}</span></div>
+        {concepts.map(r=><div key={r.id+r.sId} className="sr-item" onClick={()=>onSelect(r.sId)}>
+          <span className="sr-item-icon">{r.icon}</span>
+          <div><div className="sr-item-subject">{r.sName}</div><div className="sr-item-title"><HL text={r.title} q={q}/></div><div className="sr-item-sub"><HL text={r.sub.slice(0,140)+(r.sub.length>140?"…":"")} q={q}/></div></div>
+        </div>)}</>}
+    </div>}
+    {!q&&<div className="subjects-grid">
+      {subjects.map((s,i)=>{
+        const approved=(s.evals||[]).find(e=>e.id==="final")?.status==="approved";
+        return <div key={s.id} className={`subject-card ${s.year?yearClass(s.year):`color-${i%5}`} ${approved?"card-approved":""}`} onClick={()=>onSelect(s.id)}>
+          <div className="card-name">
+            {s.name}
+            {s.year&&<span className="year-badge" style={{background:YEAR_COLORS[s.year]}}>{s.year}° año</span>}
+          </div>
+          {s.description&&<div className="card-meta">{s.description.slice(0,70)}{s.description.length>70?"…":""}</div>}
+          <div className="card-chips">
+            <span className="chip">💡 {s.concepts.length} conceptos</span>
+            <span className="chip">📋 {(s.authors||[]).length} unidades</span>
+            {(s.files||[]).length>0&&<span className="chip">📎 {s.files.length}</span>}
+          </div>
+        </div>;
+      })}
+      <div className="add-card" onClick={onAdd}><span style={{fontSize:"1.3rem"}}>＋</span>Nueva materia</div>
+    </div>}
+  </div>;
+}
+
+// ── App ───────────────────────────────────────────────────────────────────────
+function FileProtocolWarning() {
+  const [open, setOpen] = React.useState(true);
+  if (!open) return null;
+  return <div style={{background:"#FEF3C7",border:"1px solid #FCD34D",borderRadius:10,padding:"16px 20px",margin:"16px 28px 0",fontSize:"0.85rem",lineHeight:1.7,position:"relative"}}>
+    <button onClick={()=>setOpen(false)} style={{position:"absolute",top:10,right:12,background:"none",border:"none",cursor:"pointer",fontSize:"1rem",color:"#92400E"}}>✕</button>
+    <strong style={{fontSize:"0.95rem"}}>⚠️ Abriste el archivo directamente (file://)</strong><br/>
+    Los archivos adjuntos y el Service Worker no funcionan así. Para usarla como app real, subila a GitHub Pages:
+    <ol style={{marginTop:10,marginLeft:18,color:"#1C1917"}}>
+      <li>Creá una cuenta gratuita en <a href="https://github.com" target="_blank" style={{color:"var(--accent)",fontWeight:600}}>github.com</a></li>
+      <li>Nuevo repositorio → nombre: <code style={{background:"#FEF9EF",padding:"1px 6px",borderRadius:4}}>study-app</code> → Public → Create</li>
+      <li>Clic en <strong>uploading an existing file</strong> → arrastrá los 5 archivos (<code style={{background:"#FEF9EF",padding:"1px 6px",borderRadius:4}}>index.html</code>, <code style={{background:"#FEF9EF",padding:"1px 6px",borderRadius:4}}>sw.js</code>, <code style={{background:"#FEF9EF",padding:"1px 6px",borderRadius:4}}>manifest.json</code>, <code style={{background:"#FEF9EF",padding:"1px 6px",borderRadius:4}}>icon-192.svg</code>, <code style={{background:"#FEF9EF",padding:"1px 6px",borderRadius:4}}>icon-512.svg</code>) → Commit</li>
+      <li>Settings → Pages → Source: <strong>Deploy from branch</strong> → branch: <strong>main</strong> → Save</li>
+      <li>En ~1 minuto tu app estará en <strong>https://TU_USUARIO.github.io/study-app</strong></li>
+    </ol>
+    <div style={{marginTop:10,padding:"8px 12px",background:"#FFF8E1",borderRadius:7,color:"#78350F",fontSize:"0.82rem"}}>
+      📱 <strong>Para instalarla como app:</strong> abrí esa URL en Safari (iPhone) o Chrome (Android) → compartir → "Agregar a pantalla de inicio". En desktop aparece un ícono ⊕ en la barra de Chrome/Edge.
+    </div>
+  </div>;
+}
+
+function App() {
+  const [subjects,setSubjects]=useState([]);
+  const [activeId,setActiveId]=useState(null);
+  const [showAdd,setShowAdd]=useState(false);
+  const [showSync,setShowSync]=useState(false);
+  const [profile,setProfile]=useState(null);
+  const [profileLoaded,setProfileLoaded]=useState(false);
+  const isFileProtocol = window.location.protocol === "file:";
+
+  useEffect(()=>{
+    setSubjects(loadSubjects());
+    setProfile(getProfile());
+    setProfileLoaded(true);
+  },[]);
+
+  if(!profileLoaded) return null;
+  if(!profile) return <Onboarding onDone={p=>setProfile(p)}/>;
+
+  const addSubject=data=>{
+    const s={id:Date.now(),concepts:[],authors:[],files:[],...data};
+    const next=[...subjects,s]; setSubjects(next); saveSubject(s,next);
+    setShowAdd(false); setActiveId(s.id);
+  };
+  const updateSubject=u=>{
+    const next=subjects.map(s=>s.id===u.id?u:s);
+    setSubjects(next); saveSubject(u,next);
+  };
+  const active=subjects.find(s=>s.id===activeId);
+
+  const handleImport = ({subjects: newSubjects, profile: newProfile}) => {
+    // Save each subject individually
+    newSubjects.forEach(s => saveSubject(s, newSubjects));
+    if (newProfile) saveProfile(newProfile);
+    setSubjects(newSubjects);
+    if (newProfile) setProfile(newProfile);
+  };
+
+  return <div className="app">
+    <nav className="nav">
+      <span className="nav-logo" style={{display:"flex",alignItems:"center",gap:8}}><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjIwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIyMCI+CiAgPCEtLSBCb2R5IC8gQmxhemVyIC0tPgogIDxlbGxpcHNlIGN4PSIxMDAiIGN5PSIxODUiIHJ4PSI1MiIgcnk9IjM4IiBmaWxsPSIjMkMzRTUwIi8+CiAgPCEtLSBTaGlydCBjb2xsYXIgLS0+CiAgPHBvbHlnb24gcG9pbnRzPSI4OCwxNTUgMTAwLDE3MCAxMTIsMTU1IDEwNiwxNDggOTQsMTQ4IiBmaWxsPSIjRUNGMEYxIi8+CiAgPCEtLSBUaWUgLS0+CiAgPHBvbHlnb24gcG9pbnRzPSIxMDAsMTU1IDk2LDE1OCA5OCwxNzggMTAwLDE4MiAxMDIsMTc4IDEwNCwxNTgiIGZpbGw9IiM4QjAwMDAiLz4KICA8IS0tIE5lY2sgLS0+CiAgPHJlY3QgeD0iOTIiIHk9IjEzOCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE4IiByeD0iNCIgZmlsbD0iI0YwQzA4MCIvPgogIDwhLS0gSGVhZCAtLT4KICA8ZWxsaXBzZSBjeD0iMTAwIiBjeT0iMTE4IiByeD0iMzYiIHJ5PSIzOCIgZmlsbD0iI0YwQzA4MCIvPgogIDwhLS0gV2hpdGUgaGFpciAtIGZsdWZmeSBwYXRjaGVzIC0tPgogIDxlbGxpcHNlIGN4PSI2OCIgY3k9IjEwMCIgcng9IjEyIiByeT0iMTAiIGZpbGw9IiNFQ0YwRjEiLz4KICA8ZWxsaXBzZSBjeD0iMTMyIiBjeT0iMTAwIiByeD0iMTIiIHJ5PSIxMCIgZmlsbD0iI0VDRjBGMSIvPgogIDxlbGxpcHNlIGN4PSI3MiIgY3k9IjkwIiByeD0iMTAiIHJ5PSI5IiBmaWxsPSIjRUNGMEYxIi8+CiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjkwIiByeD0iMTAiIHJ5PSI5IiBmaWxsPSIjRUNGMEYxIi8+CiAgPGVsbGlwc2UgY3g9IjEwMCIgY3k9IjgyIiByeD0iMjIiIHJ5PSIxMCIgZmlsbD0iI0VDRjBGMSIvPgogIDxlbGxpcHNlIGN4PSI4MiIgY3k9Ijg0IiByeD0iMTAiIHJ5PSI4IiBmaWxsPSIjRUNGMEYxIi8+CiAgPGVsbGlwc2UgY3g9IjExOCIgY3k9Ijg0IiByeD0iMTAiIHJ5PSI4IiBmaWxsPSIjRUNGMEYxIi8+CiAgPCEtLSBCYWxkIHRvcCBzaGluZSAtLT4KICA8ZWxsaXBzZSBjeD0iMTAwIiBjeT0iOTAiIHJ4PSIyMCIgcnk9IjEyIiBmaWxsPSIjRThCMDcwIi8+CiAgPCEtLSBDbG9zZWQgc2xlZXBpbmcgZXllcyAtLT4KICA8cGF0aCBkPSJNNzggMTE1IFE4NSAxMTAgOTIgMTE1IiBzdHJva2U9IiM3QjRGMkUiIHN0cm9rZS13aWR0aD0iMi41IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMTA4IDExNSBRMTE1IDExMCAxMjIgMTE1IiBzdHJva2U9IiM3QjRGMkUiIHN0cm9rZS13aWR0aD0iMi41IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8IS0tIEV5ZWxhc2hlcyB0b3AgLS0+CiAgPGxpbmUgeDE9IjgwIiB5MT0iMTE0IiB4Mj0iNzkiIHkyPSIxMTAiIHN0cm9rZT0iIzdCNEYyRSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICA8bGluZSB4MT0iODUiIHkxPSIxMTIiIHgyPSI4NSIgeTI9IjEwOCIgc3Ryb2tlPSIjN0I0RjJFIiBzdHJva2Utd2lkdGg9IjEuMiIvPgogIDxsaW5lIHgxPSI5MCIgeTE9IjExNCIgeDI9IjkxIiB5Mj0iMTEwIiBzdHJva2U9IiM3QjRGMkUiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgPGxpbmUgeDE9IjExMCIgeTE9IjExNCIgeDI9IjEwOSIgeTI9IjExMCIgc3Ryb2tlPSIjN0I0RjJFIiBzdHJva2Utd2lkdGg9IjEuMiIvPgogIDxsaW5lIHgxPSIxMTUiIHkxPSIxMTIiIHgyPSIxMTUiIHkyPSIxMDgiIHN0cm9rZT0iIzdCNEYyRSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICA8bGluZSB4MT0iMTIwIiB5MT0iMTE0IiB4Mj0iMTIxIiB5Mj0iMTEwIiBzdHJva2U9IiM3QjRGMkUiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgPCEtLSBHbGFzc2VzIGZyYW1lIC0tPgogIDxyZWN0IHg9Ijc0IiB5PSIxMTIiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxMiIgcng9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzRBMzcyOCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz4KICA8cmVjdCB4PSIxMDYiIHk9IjExMiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjEyIiByeD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNEEzNzI4IiBzdHJva2Utd2lkdGg9IjIuMiIvPgogIDxsaW5lIHgxPSI5NCIgeTE9IjExOCIgeDI9IjEwNiIgeTI9IjExOCIgc3Ryb2tlPSIjNEEzNzI4IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8bGluZSB4MT0iNzQiIHkxPSIxMTYiIHgyPSI2OCIgeTI9IjExMyIgc3Ryb2tlPSIjNEEzNzI4IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8bGluZSB4MT0iMTI2IiB5MT0iMTE2IiB4Mj0iMTMyIiB5Mj0iMTEzIiBzdHJva2U9IiM0QTM3MjgiIHN0cm9rZS13aWR0aD0iMiIvPgogIDwhLS0gTm9zZSAtLT4KICA8ZWxsaXBzZSBjeD0iMTAwIiBjeT0iMTI1IiByeD0iNSIgcnk9IjQiIGZpbGw9IiNFMEEwNjAiLz4KICA8IS0tIFNsZWVwaW5nIG1vdXRoIC8gc2xpZ2h0IHNtaWxlIC0tPgogIDxwYXRoIGQ9Ik04OCAxMzQgUTEwMCAxNDAgMTEyIDEzNCIgc3Ryb2tlPSIjQzQ3QTRBIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwhLS0gTXVzdGFjaGUgd2hpdGUgLS0+CiAgPHBhdGggZD0iTTg4IDEzMCBROTQgMTI3IDEwMCAxMjkgUTEwNiAxMjcgMTEyIDEzMCIgc3Ryb2tlPSIjRUNGMEYxIiBzdHJva2Utd2lkdGg9IjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwhLS0gQ2hlZWsgYmx1c2ggKHNsZWVwaW5nKSAtLT4KICA8ZWxsaXBzZSBjeD0iNzgiIGN5PSIxMjgiIHJ4PSI4IiByeT0iNSIgZmlsbD0iI0Y0QTBBMCIgb3BhY2l0eT0iMC41Ii8+CiAgPGVsbGlwc2UgY3g9IjEyMiIgY3k9IjEyOCIgcng9IjgiIHJ5PSI1IiBmaWxsPSIjRjRBMEEwIiBvcGFjaXR5PSIwLjUiLz4KICA8IS0tIFpaWiAtLT4KICA8dGV4dCB4PSIxMzUiIHk9Ijg4IiBmb250LXNpemU9IjEzIiBmaWxsPSIjQjQ1MzA5IiBmb250LWZhbWlseT0ic2VyaWYiIGZvbnQtd2VpZ2h0PSJib2xkIiBvcGFjaXR5PSIwLjg1Ij56PC90ZXh0PgogIDx0ZXh0IHg9IjE0NiIgeT0iNzYiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiNCNDUzMDkiIGZvbnQtZmFtaWx5PSJzZXJpZiIgZm9udC13ZWlnaHQ9ImJvbGQiIG9wYWNpdHk9IjAuODUiPno8L3RleHQ+CiAgPHRleHQgeD0iMTU4IiB5PSI2MiIgZm9udC1zaXplPSIxOSIgZmlsbD0iI0I0NTMwOSIgZm9udC1mYW1pbHk9InNlcmlmIiBmb250LXdlaWdodD0iYm9sZCIgb3BhY2l0eT0iMC44NSI+WjwvdGV4dD4KICA8IS0tIEFybXMgLS0+CiAgPGVsbGlwc2UgY3g9IjUyIiBjeT0iMTc1IiByeD0iMTAiIHJ5PSIyMiIgZmlsbD0iIzJDM0U1MCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDUyIDE3NSkiLz4KICA8ZWxsaXBzZSBjeD0iMTQ4IiBjeT0iMTc1IiByeD0iMTAiIHJ5PSIyMiIgZmlsbD0iIzJDM0U1MCIgdHJhbnNmb3JtPSJyb3RhdGUoMTUgMTQ4IDE3NSkiLz4KICA8IS0tIEhhbmRzIC0tPgogIDxlbGxpcHNlIGN4PSI0NiIgY3k9IjE5MyIgcng9IjkiIHJ5PSI3IiBmaWxsPSIjRjBDMDgwIi8+CiAgPGVsbGlwc2UgY3g9IjE1NCIgY3k9IjE5MyIgcng9IjkiIHJ5PSI3IiBmaWxsPSIjRjBDMDgwIi8+Cjwvc3ZnPgo=" style={{height:32,width:"auto"}}/> Norber</span>
+      {active&&<><button className="nav-back" onClick={()=>setActiveId(null)}>← Materias</button><span className="nav-title">/ {active.name}</span></>}
+      <button className="nav-key-btn" onClick={()=>setShowSync(true)}>⇅ Sync</button>
+    </nav>
+    {isFileProtocol && <FileProtocolWarning/>}
+    <main className="main">
+      {active
+        ?<SubjectDetail subject={active} onUpdate={updateSubject}/>
+        :<Home subjects={subjects} onSelect={setActiveId} onAdd={()=>setShowAdd(true)} profile={profile}/>}
+    </main>
+    {showAdd&&<SubjectModal onSave={addSubject} onClose={()=>setShowAdd(false)}/>}
+    {showSync&&<SyncModal subjects={subjects} profile={profile} onImport={handleImport} onClose={()=>setShowSync(false)}/>}
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js")
+      .then(r => console.log("SW registered:", r.scope))
+      .catch(e => console.log("SW error:", e));
+  });
+}
+</script>
+</body>
+</html>
